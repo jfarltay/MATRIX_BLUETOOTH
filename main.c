@@ -1,75 +1,69 @@
 /*
- * MATRIX BLUETOOTH ENGINE — PS3 Homebrew UI foundation
+ * MATRIX BLUETOOTH ENGINE — bilingual PS3 Homebrew starter
  * APPID: MTXBT001
  *
- * This build deliberately reports capabilities as unavailable until a real
- * PS3 backend is implemented and verified. It does not patch LV1/LV2, alter
- * unknown firmware offsets, or claim to redirect every game's audio.
+ * This is a safe diagnostic shell. Audio transports and game-audio routing
+ * remain unavailable until a verified PS3 backend is implemented.
  */
-#include <stdio.h>
-#include <string.h>
-#include <debug.h>
+#include <ppu-types.h>
 #include <sysutil/sysutil.h>
 #include <sys/process.h>
 
-static volatile int g_running = 1;
+/* cellMsgDialog is exported by the PS3 system utility module. */
+typedef void (*MatrixDialogCallback)(s32 button_type, void *userdata);
+extern s32 cellMsgDialogOpen2(u32 type, const char *message,
+                              MatrixDialogCallback callback,
+                              void *userdata, void *ext_param);
 
-static void exit_callback(u32 status, u64 param, void *userdata)
+#define MATRIX_DIALOG_NORMAL 0
+#define MATRIX_DIALOG_BUTTON_OK 1
+
+static volatile int g_done = 0;
+
+static void dialog_callback(s32 button_type, void *userdata)
 {
-    (void)status; (void)param; (void)userdata;
-    g_running = 0;
+    (void)button_type;
+    (void)userdata;
+    g_done = 1;
 }
 
-static void draw_dashboard(void)
+static void exit_callback(u64 status, u64 param, void *userdata)
 {
-    debugScreenClear();
-    printf("\n");
-    printf("  ================================================================\n");
-    printf("       M A T R I X   //   B L U E T O O T H   E N G I N E\n");
-    printf("  ================================================================\n");
-    printf("\n");
-    printf("       PS3 AUDIO CONTROL CENTER                         v0.1 DEV\n");
-    printf("  ----------------------------------------------------------------\n");
-    printf("\n");
-    printf("       SYSTEM STATUS\n");
-    printf("       [OK]  Homebrew runtime active\n");
-    printf("       [--]  Bluetooth discovery backend: not implemented\n");
-    printf("       [--]  USB audio backend: not implemented\n");
-    printf("       [--]  Stereo A2DP output: not verified\n");
-    printf("       [--]  Microphone capture: not implemented\n");
-    printf("\n");
-    printf("       AUDIO ROUTING\n");
-    printf("       Game audio redirection : NOT ACTIVE\n");
-    printf("       Global game-audio patch: NOT APPLIED\n");
-    printf("       Output quality         : system default\n");
-    printf("\n");
-    printf("  ----------------------------------------------------------------\n");
-    printf("       COMPATIBILITY\n");
-    printf("       CFW       : runtime-dependent; requires console testing\n");
-    printf("       HFW + HEN : homebrew runtime required\n");
-    printf("       HFW only  : homebrew applications cannot run\n");
-    printf("\n");
-    printf("  ----------------------------------------------------------------\n");
-    printf("       SAFETY / RECOVERY\n");
-    printf("       No firmware files or LV1/LV2 offsets have been modified.\n");
-    printf("       Unsupported firmware is left unchanged.\n");
-    printf("\n");
-    printf("       Press the PS button and choose Quit Game to exit.\n");
-    printf("\n");
-    printf("  MATRIX // AUDIO WITHOUT FALSE PROMISES\n");
+    (void)param;
+    (void)userdata;
+    if (status == SYSUTIL_EXIT_GAME)
+        g_done = 1;
 }
 
-int main(int argc, char *argv[])
+int main(int argc, char **argv)
 {
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
 
-    debugScreenInit();
+    static const char message[] =
+        "MATRIX BLUETOOTH ENGINE  |  v0.1 DEV\n"
+        "------------------------------------\n"
+        "AR: مركز تشخيص الصوت\n"
+        "حالة البلوتوث: غير منفذ بعد\n"
+        "صوت USB: غير منفذ بعد\n"
+        "صوت الألعاب: غير مفعل\n"
+        "الميكروفون: غير منفذ بعد\n"
+        "\n"
+        "EN: AUDIO DIAGNOSTICS\n"
+        "Bluetooth backend: NOT IMPLEMENTED\n"
+        "USB audio: NOT IMPLEMENTED\n"
+        "Game audio routing: INACTIVE\n"
+        "Microphone: NOT IMPLEMENTED\n"
+        "\n"
+        "No LV1/LV2 or firmware patches are applied.\n"
+        "This build is a bilingual diagnostic shell, not a finished audio driver.";
+
     sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, exit_callback, NULL);
-    draw_dashboard();
+    cellMsgDialogOpen2(MATRIX_DIALOG_NORMAL, message,
+                       dialog_callback, NULL, NULL);
 
-    while (g_running) {
+    while (!g_done)
         sysUtilCheckCallback();
-    }
 
     sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
     sysProcessExit(0);
