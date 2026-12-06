@@ -68,9 +68,9 @@ static int flip_buffer(int id)
 
 static int init_video(void)
 {
-    VideoState state;
-    VideoResolution resolution;
-    VideoConfiguration config;
+    videoState state;
+    videoResolution resolution;
+    videoConfiguration config;
     int i;
 
     g_host_addr = memalign(1024 * 1024, MATRIX_HOST_SIZE);
