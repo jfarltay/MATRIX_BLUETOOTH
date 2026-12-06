@@ -7,10 +7,13 @@ on:
       - main
       - dev/matrix-audio-foundation
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build PS3 Homebrew
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - name: Checkout
@@ -18,46 +21,58 @@ jobs:
 
       - name: Install Dependencies
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y autoconf automake bison flex gcc g++ \
-            libelf-dev libgmp-dev libncurses5-dev libssl-dev libtool \
+            libelf-dev libgmp-dev libncurses-dev libssl-dev libtool \
             libtool-bin make texinfo patch wget zlib1g-dev pkg-config \
             subversion git python3 python-is-python3 clang curl p7zip-full
 
-      - name: Download PS3DEV Toolchain
+      - name: Download Official PS3DEV Toolchain
         run: |
           set -euo pipefail
-          curl -fL \
-            https://cdn.hddj.top/ps3dev/ps3toolchain/releases/download/2026-06-09/ps3dev-92534e60-ubuntu-latest.tar.gz \
-            -o "$RUNNER_TEMP/ps3dev.tar.gz"
-          tar -xzf "$RUNNER_TEMP/ps3dev.tar.gz" -C "$GITHUB_WORKSPACE"
-          echo "PS3DEV=$GITHUB_WORKSPACE/ps3dev" >> "$GITHUB_ENV"
-          echo "PSL1GHT=$GITHUB_WORKSPACE/ps3dev" >> "$GITHUB_ENV"
-          echo "$GITHUB_WORKSPACE/ps3dev/bin" >> "$GITHUB_PATH"
-          echo "$GITHUB_WORKSPACE/ps3dev/ppu/bin" >> "$GITHUB_PATH"
-          echo "$GITHUB_WORKSPACE/ps3dev/spu/bin" >> "$GITHUB_PATH"
+          URL="https://github.com/ps3dev/ps3toolchain/releases/download/2026-06-09/ps3dev-92534e60-ubuntu-latest.tar.gz"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 "$URL" -o "$RUNNER_TEMP/ps3dev.tar.gz"
+          echo "24a5b1c6d1c5da7a71178c8b4e5c381484fd1ab8a73a89ebfb27264dbb3d4063  $RUNNER_TEMP/ps3dev.tar.gz" | sha256sum --check
+          mkdir -p "$GITHUB_WORKSPACE/toolchain"
+          tar -xzf "$RUNNER_TEMP/ps3dev.tar.gz" -C "$GITHUB_WORKSPACE/toolchain"
+          if [ -d "$GITHUB_WORKSPACE/toolchain/ps3dev" ]; then
+            echo "PS3DEV=$GITHUB_WORKSPACE/toolchain/ps3dev" >> "$GITHUB_ENV"
+          else
+            echo "Expected ps3dev directory was not found in toolchain archive."
+            tar -tzf "$RUNNER_TEMP/ps3dev.tar.gz" | head -40
+            exit 1
+          fi
+          echo "PSL1GHT=$GITHUB_WORKSPACE/toolchain/ps3dev" >> "$GITHUB_ENV"
+          echo "$GITHUB_WORKSPACE/toolchain/ps3dev/bin" >> "$GITHUB_PATH"
+          echo "$GITHUB_WORKSPACE/toolchain/ps3dev/ppu/bin" >> "$GITHUB_PATH"
+          echo "$GITHUB_WORKSPACE/toolchain/ps3dev/spu/bin" >> "$GITHUB_PATH"
 
       - name: Verify Toolchain
         run: |
-          set -e
+          set -euo pipefail
+          command -v ppu-gcc
           ppu-gcc --version
           test -f "$PSL1GHT/ppu_rules"
           test -f "$PS3DEV/bin/sfo.xml"
 
       - name: Verify Project Files
         run: |
-          set -e
+          set -euo pipefail
           test -f main.c
           test -f Makefile
           test -f ICON0.PNG
+          grep -q '^TARGET[[:space:]]*:=[[:space:]]*matrix_bluetooth_engine$' Makefile
 
       - name: Build PKG
         run: |
-          set -e
+          set -euo pipefail
           make clean
           make
           make pkg
           test -s matrix_bluetooth_engine.pkg
+          file matrix_bluetooth_engine.pkg
 
       - name: Upload PKG Artifact
         uses: actions/upload-artifact@v4
