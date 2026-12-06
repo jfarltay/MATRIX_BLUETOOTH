@@ -5,6 +5,7 @@ CONTENTID  := UP0001-$(APPID)_00-0000000000000000
 TARGET     := matrix_bluetooth_engine
 
 ICON0      := $(CURDIR)/ICON0.PNG
+PKGFILES   := $(CURDIR)/pkgfiles
 SFOXML     := $(PS3DEV)/bin/sfo.xml
 
 OFILES     := main.o
