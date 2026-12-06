@@ -53,3 +53,30 @@ A high-quality Bluetooth path is only possible when a real stereo-capable transp
 
 ## Current implementation status
 The repository currently contains a starter entry point, Makefile, CI workflow, icon assets, and an interface header. The backend functions are declarations only. Bluetooth discovery, pairing, A2DP, USB audio streaming, microphone capture, game-audio routing, animated UI, and PKG validation are not implemented yet.
+
+
+## Three-update delivery roadmap
+
+### Update 1 — stability and XMB identity
+- Replace the one-shot dialog with a persistent event loop and multiple status panels.
+- Verify launch/exit callbacks and build on CI before distributing.
+- Prepare the XMB presentation assets: ICON0.PNG, PIC1.PNG and a valid SND0.AT3.
+- Do not ship a fake/empty audio file as an XMB sound.
+
+### Update 2 — real interface and device diagnostics
+- Replace the temporary dialog panels with a controller-navigable RSX interface.
+- Add firmware/runtime detection and verified Bluetooth/USB device enumeration.
+- Add separate playback and microphone capability reporting.
+- Add safe settings persistence and recovery; no unverified kernel patches.
+
+### Update 3 — audio backend and release validation
+- Implement only system interfaces proven to work on the supported firmware/device matrix.
+- Test output, microphone and game routing independently on real hardware.
+- Package the XMB artwork and correctly encoded sound asset.
+- Publish one release PKG only after CI and real-console tests pass.
+
+## XMB presentation asset requirements
+The PS3 XMB can show the application icon and background artwork, and can play an SND0.AT3 preview when the package metadata and file layout are correct. A normal PNG or WAV renamed to .AT3 is not a valid sound asset. The current repository still needs a verified XMB package-layout check and a properly encoded preview sound before this feature can be called complete.
+
+## Current stability update
+The entry point now keeps an event loop alive and cycles through dashboard, device, audio and compatibility panels after the user confirms each panel. This is still an interim diagnostic UI, not the final RSX interface. A successful CI build does not replace launch testing on a physical PS3.
