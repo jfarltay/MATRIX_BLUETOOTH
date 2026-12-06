@@ -26,7 +26,7 @@ jobs:
           sudo apt-get install -y autoconf automake bison flex gcc g++ \
             libelf-dev libgmp-dev libncurses-dev libssl-dev libtool \
             libtool-bin make texinfo patch wget zlib1g-dev pkg-config \
-            subversion git python3 python-is-python3 clang curl p7zip-full
+            subversion git python3 python-is-python3 clang curl p7zip-full librsvg2-bin
 
       - name: Download Official PS3DEV Toolchain
         run: |
@@ -63,7 +63,19 @@ jobs:
           test -f main.c
           test -f Makefile
           test -f ICON0.PNG
+          test -f assets/PIC1.svg
+          test -f tools/generate_startup_tone.py
           grep -q '^TARGET[[:space:]]*:=[[:space:]]*matrix_bluetooth_engine$' Makefile
+
+      - name: Generate XMB Artwork and Original Tone Master
+        run: |
+          set -euo pipefail
+          mkdir -p pkgfiles assets
+          rsvg-convert -w 1920 -h 1080 assets/PIC1.svg -o pkgfiles/PIC1.PNG
+          python3 tools/generate_startup_tone.py
+          file pkgfiles/PIC1.PNG assets/MATRIX_STARTUP_MASTER.wav
+          test -s pkgfiles/PIC1.PNG
+          test -s assets/MATRIX_STARTUP_MASTER.wav
 
       - name: Build PKG
         run: |
@@ -79,4 +91,11 @@ jobs:
         with:
           name: MATRIX-BLUETOOTH-ENGINE-PS3-PKG
           path: matrix_bluetooth_engine.pkg
+          if-no-files-found: error
+
+      - name: Upload Original Startup Tone Master
+        uses: actions/upload-artifact@v4
+        with:
+          name: MATRIX-STARTUP-TONE-WAV-MASTER
+          path: assets/MATRIX_STARTUP_MASTER.wav
           if-no-files-found: error
