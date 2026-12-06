@@ -76,6 +76,9 @@ jobs:
           file pkgfiles/PIC1.PNG assets/MATRIX_STARTUP_MASTER.wav
           test -s pkgfiles/PIC1.PNG
           test -s assets/MATRIX_STARTUP_MASTER.wav
+          mkdir -p pkgfiles/USRDIR
+          cp assets/MATRIX_STARTUP_MASTER.wav pkgfiles/USRDIR/MATRIX_STARTUP_MASTER.wav
+          test -s pkgfiles/USRDIR/MATRIX_STARTUP_MASTER.wav
 
       - name: Build PKG
         run: |
