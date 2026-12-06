@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#020611"/><stop offset=".58" stop-color="#06142c"/><stop offset="1" stop-color="#02040b"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#087dff" stop-opacity=".72"/><stop offset="1" stop-color="#00102b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f5fbff"/><stop offset=".24" stop-color="#243b5d"/><stop offset=".5" stop-color="#050a14"/><stop offset=".76" stop-color="#4c6d9b"/><stop offset="1" stop-color="#d7f4ff"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="35"/></filter>
+ <filter id="neon"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<ellipse cx="1120" cy="480" rx="700" ry="520" fill="url(#glow)" filter="url(#blur)"/>
+<g fill="none" stroke="#087dff" opacity=".42" stroke-width="3">
+ <path d="M0 120H270l80 80h240M0 190h170l70 70h310M0 270h130l70 70h350M1920 120h-260l-80 80h-260M1920 210h-180l-70 70h-320"/>
+ <path d="M0 800h330l80-80h300M0 880h250l70-70h300M1920 800h-330l-80-80h-300"/>
+</g>
+<g stroke="#0b6fff" fill="none" filter="url(#neon)">
+ <circle cx="1120" cy="475" r="350" stroke-width="12" opacity=".8"/>
+ <circle cx="1120" cy="475" r="315" stroke-width="3" opacity=".8"/>
+ <circle cx="1120" cy="475" r="265" stroke-width="2" opacity=".6"/>
+</g>
+<g fill="#087dff" opacity=".8">
+ <rect x="60" y="540" width="18" height="130"/><rect x="92" y="490" width="18" height="180"/><rect x="124" y="570" width="18" height="100"/>
+ <rect x="156" y="450" width="18" height="220"/><rect x="188" y="520" width="18" height="150"/><rect x="220" y="400" width="18" height="270"/>
+ <rect x="252" y="500" width="18" height="170"/><rect x="284" y="430" width="18" height="240"/><rect x="316" y="550" width="18" height="120"/>
+</g>
+<path d="M0 670 Q400 640 780 670 T1920 660" fill="none" stroke="#00aaff" stroke-width="5" filter="url(#neon)"/>
+<!-- headphone arch -->
+<path d="M780 570V430a340 340 0 0 1 680 0v140" fill="none" stroke="#07101f" stroke-width="110" stroke-linecap="round"/>
+<path d="M780 570V430a340 340 0 0 1 680 0v140" fill="none" stroke="url(#metal)" stroke-width="76" stroke-linecap="round"/>
+<path d="M780 570V430a340 340 0 0 1 680 0v140" fill="none" stroke="#00aaff" stroke-width="7" filter="url(#neon)" stroke-linecap="round"/>
+<g>
+ <rect x="710" y="500" width="190" height="330" rx="78" fill="url(#metal)" stroke="#00aaff" stroke-width="8"/>
+ <rect x="1020" y="500" width="190" height="330" rx="78" fill="url(#metal)" stroke="#00aaff" stroke-width="8"/>
+ <rect x="750" y="545" width="110" height="240" rx="50" fill="#020817" stroke="#168cff" stroke-width="5"/>
+ <rect x="1060" y="545" width="110" height="240" rx="50" fill="#020817" stroke="#168cff" stroke-width="5"/>
+</g>
+<!-- Bluetooth rune -->
+<g transform="translate(1120 445)" fill="none" stroke="#28d8ff" stroke-width="20" stroke-linejoin="round" filter="url(#neon)">
+ <path d="M0 -150V150L105 55L-105 -130M-105 130L105 -55"/>
+</g>
+<g fill="none" stroke="#16aaff" opacity=".8"><path d="M0 930H1920" stroke-width="3"/><path d="M80 970H620M1300 970H1840" stroke-width="2"/></g>
+<text x="1050" y="930" fill="#eaf7ff" font-family="Arial,sans-serif" font-size="76" font-weight="bold" letter-spacing="7">MATRIX</text>
+<text x="1055" y="1000" fill="#28baff" font-family="Arial,sans-serif" font-size="42" font-weight="bold" letter-spacing="5">BLUETOOTH ENGINE</text>
+</svg>
