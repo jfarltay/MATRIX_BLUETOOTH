@@ -1,38 +1,38 @@
 /*
- * MATRIX BLUETOOTH ENGINE — launch lifecycle diagnostic
- * APPID MTXBT001
+ * MATRIX BLUETOOTH ENGINE — conservative startup recovery build
+ * APPID: MTXBT001
  *
- * Keep the title process alive after the system dialog callback.
- * The dialog callback only reports that the dialog was dismissed; it
- * must NOT terminate the title. The PS3 exit event is the only normal
- * path that ends this process.
+ * Keep startup independent from RSX/GCM and avoid terminating the title
+ * when a system dialog is dismissed. This is a launch diagnostic stage;
+ * Bluetooth/USB audio backends are not enabled in this build.
  */
 #include <ppu-types.h>
 #include <sysutil/sysutil.h>
 #include <sysutil/msg.h>
-#include <sys/process.h>
+#include <stdlib.h>
 #include <unistd.h>
 
 static volatile int g_exit_requested = 0;
+static volatile int g_dialog_finished = 0;
 
 static const char g_message[] =
     "MATRIX BLUETOOTH ENGINE\n"
     "=======================\n"
     "\n"
-    "Launch stability diagnostic\n"
+    "Startup recovery test\n"
     "\n"
-    "This build checks the PS3 title lifecycle.\n"
-    "Bluetooth playback, USB audio routing and\n"
-    "microphone support are not implemented yet.\n"
+    "The title has started successfully.\n"
+    "This build checks the launch and exit lifecycle.\n"
     "\n"
-    "Press X / OK to dismiss this message.\n"
-    "The application process should remain active.";
+    "Bluetooth and USB audio are not enabled yet.\n"
+    "\n"
+    "Press X to close this diagnostic.";
 
 static void dialog_callback(msgButton button, void *userdata)
 {
     (void)button;
     (void)userdata;
-    /* Deliberately do not exit from a dialog callback. */
+    g_dialog_finished = 1;
 }
 
 static void exit_callback(u64 status, u64 param, void *userdata)
@@ -43,13 +43,21 @@ static void exit_callback(u64 status, u64 param, void *userdata)
         g_exit_requested = 1;
 }
 
+static void cleanup(void)
+{
+    sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
+}
+
 int main(int argc, char **argv)
 {
     s32 result;
     (void)argc;
     (void)argv;
 
-    sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, exit_callback, NULL);
+    if (sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, exit_callback, NULL) != SYSUTIL_OK)
+        return 1;
+
+    atexit(cleanup);
 
     result = msgDialogOpen2(
         MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK,
@@ -59,22 +67,29 @@ int main(int argc, char **argv)
         NULL
     );
 
-    if (result < 0) {
-        sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
-        sysProcessExit(1);
-        return 1;
+    if (result != SYSUTIL_OK) {
+        /* Keep the title alive even if the diagnostic overlay is unavailable. */
+        while (!g_exit_requested) {
+            sysUtilCheckCallback();
+            usleep(10000);
+        }
+        return 0;
+    }
+
+    while (!g_exit_requested && !g_dialog_finished) {
+        sysUtilCheckCallback();
+        usleep(10000);
     }
 
     /*
-     * Do not use dialog completion as a process-exit condition.
-     * Continue servicing system callbacks until the PS3 requests exit.
+     * A dismissed dialog is not an application exit request.
+     * Keep a minimal idle loop so the title cannot fall back to XMB
+     * merely because the diagnostic message was acknowledged.
      */
     while (!g_exit_requested) {
         sysUtilCheckCallback();
         usleep(10000);
     }
 
-    sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
-    sysProcessExit(0);
     return 0;
 }
