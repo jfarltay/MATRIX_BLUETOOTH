@@ -14,7 +14,7 @@ LD         := ppu-gcc
 
 CFLAGS     += -O2 -Wall $(MACHDEP) $(LIBPSL1GHT_INC)
 LDFLAGS    += $(MACHDEP)
-LIBS       := -lrsx -lgcm_sys -lsysutil -lsysmodule -lio -lm
+LIBS       := -lrsx -lgcm_sys -lsysutil -lsysmodule -lio -llv2 -lm
 
 include $(PSL1GHT)/ppu_rules
 
