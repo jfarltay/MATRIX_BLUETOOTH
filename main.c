@@ -134,7 +134,7 @@ static void rect(u32 *pixels, int x, int y, int w, int h, u32 color)
             pixels[yy * g_width + xx] = color;
 }
 
-static void draw_frame(MatrixBuffer *b, unsigned int frame)
+static void draw_frame(MatrixBuffer *b, unsigned int frame, int loading)
 {
     int x, y;
     int panel_w = (g_width * 3) / 4;
@@ -183,6 +183,14 @@ static void draw_frame(MatrixBuffer *b, unsigned int frame)
     }
 
     rect(p, left + 25, top + panel_h - 42, panel_w - 50, 2, 0x003A536B);
+    if (loading) {
+        int bar_w = panel_w - 120, bar_x = left + 60, bar_y = top + panel_h - 105;
+        int fill = (bar_w * loading) / 100;
+        rect(p, bar_x, bar_y, bar_w, 12, 0x0030445A);
+        rect(p, bar_x, bar_y, fill, 12, 0x0027C5E8);
+        rect(p, bar_x, bar_y + 18, bar_w, 2, 0x00506D83);
+        rect(p, bar_x + ((int)(frame * 7) % (bar_w - 24)), bar_y - 5, 24, 3, 0x00E6F4FA);
+    }
 }
 
 static void cleanup(void)
@@ -213,6 +221,7 @@ int main(int argc, char **argv)
     padData paddata;
     unsigned int frame = 0;
     int i;
+    int loading_frames = 150;
 
     (void)argc;
     (void)argv;
@@ -241,9 +250,16 @@ int main(int argc, char **argv)
         }
 
         wait_flip();
-        draw_frame(&g_buffers[g_current], frame++);
-        if (!flip_buffer(g_buffers[g_current].id))
-            break;
+        {
+            int loading = 0;
+            if (loading_frames > 0) {
+                loading = ((150 - loading_frames) * 100) / 150;
+                --loading_frames;
+                if (loading_frames == 0) loading = 100;
+            }
+            draw_frame(&g_buffers[g_current], frame++, loading);
+        }
+        if (!flip_buffer(g_buffers[g_current].id)) break;
         g_current = (g_current + 1) % MATRIX_BUFFERS;
         sysUtilCheckCallback();
     }

@@ -71,9 +71,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p pkgfiles assets
+          rsvg-convert -w 320 -h 176 assets/ICON0.svg -o ICON0.PNG
           rsvg-convert -w 1920 -h 1080 assets/PIC1.svg -o pkgfiles/PIC1.PNG
           python3 tools/generate_startup_tone.py
           file pkgfiles/PIC1.PNG assets/MATRIX_STARTUP_MASTER.wav
+          test -s ICON0.PNG
           test -s pkgfiles/PIC1.PNG
           test -s assets/MATRIX_STARTUP_MASTER.wav
           mkdir -p pkgfiles/USRDIR
